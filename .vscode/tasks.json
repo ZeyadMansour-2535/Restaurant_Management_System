@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Restaurant Management System",
+      "type": "process",
+      "command": "${env:ProgramFiles}\\dotnet\\dotnet.exe",
+      "args": [
+        "build",
+        "${workspaceFolder}\\Restaurant_Management_System.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Run Restaurant Management System",
+      "type": "process",
+      "command": "${env:ProgramFiles}\\dotnet\\dotnet.exe",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}\\Restaurant_Management_System.csproj"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": false
+      }
+    }
+  ]
+}

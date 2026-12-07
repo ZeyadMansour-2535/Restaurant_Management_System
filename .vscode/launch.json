@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Restaurant Management System",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build Restaurant Management System",
+      "program": "${workspaceFolder}/bin/Debug/net10.0-windows/Restaurant_Management_System.dll",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DOTNET_ROOT": "${env:ProgramFiles}\\dotnet",
+        "PATH": "${env:ProgramFiles}\\dotnet;${env:PATH}"
+      },
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true
+    }
+  ]
+}
