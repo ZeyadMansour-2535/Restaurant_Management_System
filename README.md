@@ -1,5 +1,7 @@
 # Restaurant Management System
 
+**Live demo (browser):** https://zeyadmansour-2535.github.io/Restaurant_Management_System/ - an interactive re-creation of this app's screens and flows with sample data, for anyone who cannot run the Windows app.
+
 A Windows Forms restaurant POS for .NET 10 and SQL Server. The app uses the existing `Restaurant_DB` database and does not create, drop, or migrate tables automatically.
 
 ## Requirements
