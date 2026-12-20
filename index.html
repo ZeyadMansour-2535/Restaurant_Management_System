@@ -182,7 +182,7 @@
         { id: 2, number: "T2", seats: 4, status: "available", customerId: null },
         { id: 3, number: "T3", seats: 4, status: "available", customerId: null },
         { id: 4, number: "T4", seats: 6, status: "available", customerId: null },
-        { id: 5, number: "T5", seats: 2, status: "available", customerId: null },
+        { id: 5, number: "T5", seats: 2, status: "occupied", customerId: 3 },
         { id: 6, number: "T6", seats: 8, status: "available", customerId: null },
         { id: 7, number: "T7", seats: 4, status: "available", customerId: null },
         { id: 8, number: "T8", seats: 2, status: "available", customerId: null }
@@ -351,7 +351,7 @@
   /* ---------- dashboard ---------- */
   function viewDashboard() {
     var today = db.orders.filter(function (o) { return isToday(o.createdAt); });
-    var sales = today.filter(function (o) { return o.status !== "cancelled"; })
+    var sales = today.filter(function (o) { return o.status === "completed"; })
                      .reduce(function (s, o) { return s + orderTotal(o); }, 0);
     var pending = db.orders.filter(function (o) { return o.status === "pending"; }).length;
     var completed = today.filter(function (o) { return o.status === "completed"; }).length;
