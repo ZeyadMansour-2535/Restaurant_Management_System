@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant Management System — browser demo</title>
+<style>
+  :root{
+    --ink:#1d2330; --muted:#6b7280; --line:#e4e7ee; --bg:#f5f6fa; --panel:#fff;
+    --side:#171c26; --side2:#232a37; --accent:#2f6fed; --accent-soft:#e8efff;
+    --green:#1e8e5a; --green-soft:#e2f5ec; --amber:#a96a00; --amber-soft:#fdf0da;
+    --red:#b32b3f; --red-soft:#fbe6e9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.5 "Segoe UI",Tahoma,system-ui,-apple-system,sans-serif}
+  .banner{background:#101521;color:#dfe5f1;padding:11px 20px;font-size:13px;line-height:1.5}
+  .banner strong{color:#fff}
+  .banner a{color:#8fb4ff}
+  button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 16px;font-weight:600;
+         background:var(--accent);color:#fff;transition:filter .15s}
+  button:hover:not(:disabled){filter:brightness(1.06)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{background:#eceff6;color:var(--ink)}
+  button.danger{background:var(--red)}
+  button.ok{background:var(--green)}
+  button.small{padding:6px 11px;font-size:13px;border-radius:7px}
+  input,select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;
+    color:var(--ink);background:#fff;min-width:130px}
+  input:focus,select:focus{outline:2px solid var(--accent-soft);outline-offset:1px;border-color:#b9cbf0}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+  /* login */
+  #login{min-height:calc(100vh - 46px);display:flex;align-items:center;justify-content:center;padding:30px 16px}
+  .login-card{background:#fff;border-radius:16px;padding:30px;width:min(420px,100%);
+    box-shadow:0 18px 40px rgba(23,28,38,.12)}
+  .login-card h1{font-size:20px;margin:0 0 4px}
+  .login-card p.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+  .login-card .f{margin-bottom:14px}
+  .login-card button{width:100%;padding:11px}
+  .hint{margin-top:18px;background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:13px;color:#274a99}
+  .hint b{display:block;margin-bottom:2px}
+  /* app shell */
+  #app{display:none;min-height:calc(100vh - 46px)}
+  #app.on{display:flex}
+  aside{width:230px;flex:0 0 230px;background:var(--side);color:#c8d0de;display:flex;flex-direction:column;padding:20px 14px}
+  .brand{font-size:13px;letter-spacing:.14em;font-weight:700;color:#fff;line-height:1.35;margin:4px 8px 22px}
+  nav a{display:block;padding:10px 12px;border-radius:9px;color:#c8d0de;text-decoration:none;
+        font-size:14px;font-weight:600;margin-bottom:4px}
+  nav a:hover{background:var(--side2)}
+  nav a.active{background:var(--accent);color:#fff}
+  .who{margin-top:auto;font-size:12px;color:#8b96a8;padding:14px 8px 0;border-top:1px solid #2b3242}
+  .who b{color:#e7ecf5;display:block;font-size:13px}
+  .who button{margin-top:10px;width:100%;background:var(--side2);color:#dfe5f1;font-size:13px}
+  main{flex:1;padding:26px 30px 60px;min-width:0}
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+  .topbar h1{font-size:22px;margin:0}
+  .topbar .tools{display:flex;gap:9px;flex-wrap:wrap}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin-bottom:26px}
+  .card{background:#fff;border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+  .card .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .card .v{font-size:26px;font-weight:700;margin-top:6px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:22px}
+  .panel h2{font-size:16px;margin:0 0 14px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+     padding:9px 10px;border-bottom:1px solid var(--line);font-weight:700}
+  td{padding:10px;border-bottom:1px solid #f0f2f7;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  .tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+  .t-pending{background:var(--amber-soft);color:var(--amber)}
+  .t-completed{background:var(--green-soft);color:var(--green)}
+  .t-cancelled{background:var(--red-soft);color:var(--red)}
+  .t-free{background:var(--green-soft);color:var(--green)}
+  .t-busy{background:var(--red-soft);color:var(--red)}
+  .muted{color:var(--muted)}
+  .empty{padding:26px;text-align:center;color:#9aa2b1}
+  .grid-tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+  .tbl{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+  .tbl .n{font-size:18px;font-weight:700}
+  .tbl .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
+  .cart-line{display:flex;gap:10px;align-items:center;justify-content:space-between;
+    padding:9px 0;border-bottom:1px dashed var(--line)}
+  .cart-line .qty{display:flex;align-items:center;gap:6px}
+  .cart-line input{width:64px;min-width:0;text-align:center}
+  .totals{display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-top:14px}
+  .modal{position:fixed;inset:0;background:rgba(16,21,33,.55);display:none;align-items:center;
+    justify-content:center;padding:20px;z-index:50}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;border-radius:14px;padding:24px;width:min(430px,100%);
+    max-height:88vh;overflow:auto}
+  .modal h3{margin:0 0 4px;font-size:17px}
+  .receipt{font-family:"Courier New",monospace;font-size:13px;line-height:1.55;white-space:pre-wrap;
+    background:#fafbfd;border:1px dashed var(--line);border-radius:10px;padding:16px;margin:14px 0}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(18px);
+    background:#1d2330;color:#fff;padding:11px 20px;border-radius:10px;font-size:14px;opacity:0;
+    pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;z-index:60}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{background:var(--red)}
+  html[dir=rtl] th{text-align:right}
+  @media(max-width:820px){
+    #app.on{flex-direction:column}
+    aside{width:auto;flex:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:12px}
+    .brand{margin:0 10px 0 0;font-size:11px}
+    nav{display:flex;flex-wrap:wrap;gap:4px}
+    nav a{margin:0}
+    .who{margin:0;border:0;padding:0;display:flex;align-items:center;gap:8px}
+    .who button{margin:0;width:auto}
+    main{padding:18px 16px 50px}
+  }
+</style>
+</head>
+<body>
+<div class="banner">
+  <strong>Browser demo</strong> of <em>Restaurant Management System</em>, a Windows Forms POS (.NET 10 / C# / SQL Server).
+  The original is a desktop app: it needs Windows and a SQL Server database, so it cannot run in a browser. This page
+  re-creates its screens and flows in JavaScript with sample data so you can click through it. Source code:
+  <a href="https://github.com/ZeyadMansour-2535/Restaurant_Management_System" target="_blank" rel="noopener">github.com/ZeyadMansour-2535/Restaurant_Management_System</a>
+</div>
+
+<section id="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <h1>Restaurant Management</h1>
+    <p class="sub">Sign in to continue</p>
+    <label class="f">Username<input id="user" placeholder="admin"></label>
+    <label class="f">Password<input id="pass" type="password" placeholder="••••••••"></label>
+    <button type="submit">Sign in</button>
+    <div class="hint">
+      <b>Demo accounts</b>
+      Administrator: <code>admin</code> / <code>admin123</code><br>
+      Cashier: <code>cashier</code> / <code>cashier123</code> (dashboard and orders only)
+    </div>
+  </form>
+</section>
+
+<div id="app">
+  <aside>
+    <div class="brand">RESTAURANT<br>MANAGEMENT</div>
+    <nav id="nav"></nav>
+    <div class="who">
+      <span id="whoName">—</span>
+      <span id="whoRole"></span>
+      <button id="btnSignOut" type="button">Sign out</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "rms.demo.v3";
+
+  /* ---------- seed data ---------- */
+  function seed() {
+    var today = new Date();
+    function at(h, m) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, m, 0, 0);
+      return d.toISOString();
+    }
+    return {
+      lang: "en",
+      nextMenuId: 11, nextOrderId: 4, nextCustomerId: 5, nextTableId: 9,
+      menu: [
+        { id: 1,  name: "Grilled Chicken",  category: "Main",      price: 95,  available: true },
+        { id: 2,  name: "Beef Steak",       category: "Main",      price: 180, available: true },
+        { id: 3,  name: "Margherita Pizza", category: "Main",      price: 110, available: true },
+        { id: 4,  name: "Caesar Salad",     category: "Appetizer", price: 60,  available: true },
+        { id: 5,  name: "Soup of the Day",  category: "Appetizer", price: 40,  available: true },
+        { id: 6,  name: "Fresh Orange",     category: "Drinks",    price: 30,  available: true },
+        { id: 7,  name: "Turkish Coffee",   category: "Drinks",    price: 25,  available: true },
+        { id: 8,  name: "Molten Cake",      category: "Dessert",   price: 55,  available: true },
+        { id: 9,  name: "Cheesecake",       category: "Dessert",   price: 50,  available: false },
+        { id: 10, name: "Shrimp Pasta",     category: "Main",      price: 145, available: true }
+      ],
+      tables: [
+        { id: 1, number: "T1", seats: 2, status: "available", customerId: null },
+        { id: 2, number: "T2", seats: 4, status: "available", customerId: null },
+        { id: 3, number: "T3", seats: 4, status: "available", customerId: null },
+        { id: 4, number: "T4", seats: 6, status: "available", customerId: null },
+        { id: 5, number: "T5", seats: 2, status: "available", customerId: null },
+        { id: 6, number: "T6", seats: 8, status: "available", customerId: null },
+        { id: 7, number: "T7", seats: 4, status: "available", customerId: null },
+        { id: 8, number: "T8", seats: 2, status: "available", customerId: null }
+      ],
+      customers: [
+        { id: 1, name: "Ahmed Saleh",  phone: "0100 111 2233" },
+        { id: 2, name: "Mona Farid",   phone: "0111 444 5566" },
+        { id: 3, name: "Karim Adel",   phone: "0122 777 8899" },
+        { id: 4, name: "Walk-in",      phone: "" }
+      ],
+      orders: [
+        { id: 1, type: "dine-in", customerId: 1, tableId: 2, status: "completed",
+          createdAt: at(12, 20), items: [
+            { menuId: 1, name: "Grilled Chicken", price: 95, qty: 2 },
+            { menuId: 6, name: "Fresh Orange", price: 30, qty: 2 } ] },
+        { id: 2, type: "takeaway", customerId: 2, tableId: null, status: "pending",
+          createdAt: at(13, 5), items: [
+            { menuId: 3, name: "Margherita Pizza", price: 110, qty: 1 },
+            { menuId: 8, name: "Molten Cake", price: 55, qty: 1 } ] },
+        { id: 3, type: "dine-in", customerId: 3, tableId: 5, status: "pending",
+          createdAt: at(13, 25), items: [
+            { menuId: 2, name: "Beef Steak", price: 180, qty: 1 },
+            { menuId: 4, name: "Caesar Salad", price: 60, qty: 1 },
+            { menuId: 7, name: "Turkish Coffee", price: 25, qty: 2 } ] }
+      ]
+    };
+  }
+
+  var db = load();
+  var session = null;
+  var view = "dashboard";
+  var cart = [];
+  var orderDraft = { type: "dine-in", customerId: "", tableId: "" };
+  var menuSearch = "", menuCat = "";
+
+  /* ---------- storage ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && p.menu && p.orders && p.tables) return p;
+      }
+    } catch (e) {}
+    return seed();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  }
+
+  /* ---------- helpers ---------- */
+  var el = function (id) { return document.getElementById(id); };
+  function money(n) { return Number(n).toFixed(2) + " EGP"; }
+  function orderTotal(o) {
+    return o.items.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+  }
+  function isToday(iso) {
+    var d = new Date(iso), n = new Date();
+    return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+  }
+  function clock(iso) {
+    var d = new Date(iso);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+  function customerName(id) {
+    var c = db.customers.filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : "—";
+  }
+  function tableNumber(id) {
+    var t = db.tables.filter(function (x) { return x.id === id; })[0];
+    return t ? t.number : "—";
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  var toastTimer = null;
+  function toast(msg, isError) {
+    var t = el("toast");
+    t.textContent = msg;
+    t.className = "show" + (isError ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.className = ""; }, 2800);
+  }
+
+  /* ---------- i18n ---------- */
+  var T = {
+    en: { dashboard: "Dashboard", orders: "Orders", menu: "Menu", tables: "Tables", customers: "Customers",
+      signOut: "Sign out", refresh: "Refresh", language: "العربية", newOrder: "New order",
+      todaysOrders: "Today's orders", todaysSales: "Today's sales", pending: "Pending orders",
+      completed: "Completed orders", available: "Available tables", occupied: "Occupied tables",
+      recent: "Recent orders", status: "Status", stPending: "Pending", stCompleted: "Completed", stCancelled: "Cancelled", type: "Type", customer: "Customer", table: "Table",
+      total: "Total", time: "Time", items: "Items", actions: "Actions", save: "Save order",
+      add: "Add", cancel: "Cancel", complete: "Complete", receipt: "Receipt", none: "None",
+      dinein: "Dine-in", takeaway: "Takeaway", clear: "Clear", search: "Search menu",
+      all: "All categories", edit: "Edit", del: "Delete", price: "Price", category: "Category",
+      name: "Name", seats: "seats", free: "Free table", print: "Print", close: "Close",
+      reset: "Reset demo data", empty: "Nothing here yet.", phone: "Phone", ordersCount: "Orders",
+      addCustomer: "Add customer", cart: "Current order", pickItem: "Menu item", qty: "Qty",
+      itemName: "Item name", availableToggle: "Available", history: "Order history", noItems: "No items in this order yet." },
+    ar: { dashboard: "الرئيسية", orders: "الطلبات", menu: "القائمة", tables: "الطاولات", customers: "العملاء",
+      signOut: "خروج", refresh: "تحديث", language: "English", newOrder: "طلب جديد",
+      todaysOrders: "طلبات اليوم", todaysSales: "مبيعات اليوم", pending: "طلبات معلقة",
+      completed: "طلبات مكتملة", available: "طاولات متاحة", occupied: "طاولات مشغولة",
+      recent: "أحدث الطلبات", status: "الحالة", stPending: "معلق", stCompleted: "مكتمل", stCancelled: "ملغي", type: "النوع", customer: "العميل", table: "الطاولة",
+      total: "الإجمالي", time: "الوقت", items: "الأصناف", actions: "إجراءات", save: "حفظ الطلب",
+      add: "إضافة", cancel: "إلغاء", complete: "إتمام", receipt: "الفاتورة", none: "بدون",
+      dinein: "داخل المطعم", takeaway: "تيك أواي", clear: "تفريغ", search: "بحث في القائمة",
+      all: "كل الأقسام", edit: "تعديل", del: "حذف", price: "السعر", category: "القسم",
+      name: "الاسم", seats: "كرسي", free: "إخلاء الطاولة", print: "طباعة", close: "إغلاق",
+      reset: "إعادة بيانات العرض", empty: "لا يوجد شيء بعد.", phone: "الهاتف", ordersCount: "الطلبات",
+      addCustomer: "إضافة عميل", cart: "الطلب الحالي", pickItem: "صنف من القائمة", qty: "الكمية",
+      itemName: "اسم الصنف", availableToggle: "متاح", history: "سجل الطلبات", noItems: "لا أصناف في الطلب بعد." }
+  };
+  function t(k) { return (T[db.lang] || T.en)[k] || k; }
+  function isAr() { return db.lang === "ar"; }
+
+  /* ---------- shell ---------- */
+  function navItems() {
+    var items = [{ id: "dashboard", label: t("dashboard") }, { id: "orders", label: t("orders") }];
+    if (session.role === "Administrator") {
+      items.push({ id: "menu", label: t("menu") },
+                 { id: "tables", label: t("tables") },
+                 { id: "customers", label: t("customers") });
+    }
+    return items;
+  }
+
+  function renderShell() {
+    document.documentElement.dir = isAr() ? "rtl" : "ltr";
+    document.documentElement.lang = isAr() ? "ar" : "en";
+    el("whoName").textContent = session.username;
+    el("whoRole").textContent = session.role;
+    var nav = el("nav");
+    nav.innerHTML = "";
+    navItems().forEach(function (it) {
+      var a = document.createElement("a");
+      a.href = "#";
+      a.textContent = it.label;
+      if (view === it.id) a.className = "active";
+      a.addEventListener("click", function (e) { e.preventDefault(); go(it.id); });
+      nav.appendChild(a);
+    });
+    render();
+  }
+
+  function go(v) { view = v; renderShell(); }
+
+  function render() {
+    var m = el("main");
+    if (view === "dashboard") m.innerHTML = viewDashboard();
+    else if (view === "orders") m.innerHTML = viewOrders();
+    else if (view === "menu") m.innerHTML = viewMenu();
+    else if (view === "tables") m.innerHTML = viewTables();
+    else if (view === "customers") m.innerHTML = viewCustomers();
+    wire();
+  }
+
+  function topbar(title, extra) {
+    return '<div class="topbar"><h1>' + esc(title) + '</h1><div class="tools">' + (extra || "") +
+      '<button class="ghost" id="btnReset" type="button">' + t("reset") + '</button>' +
+      '<button class="ghost" id="btnLang" type="button">' + t("language") + '</button></div></div>';
+  }
+
+  /* ---------- dashboard ---------- */
+  function viewDashboard() {
+    var today = db.orders.filter(function (o) { return isToday(o.createdAt); });
+    var sales = today.filter(function (o) { return o.status !== "cancelled"; })
+                     .reduce(function (s, o) { return s + orderTotal(o); }, 0);
+    var pending = db.orders.filter(function (o) { return o.status === "pending"; }).length;
+    var completed = today.filter(function (o) { return o.status === "completed"; }).length;
+    var free = db.tables.filter(function (x) { return x.status === "available"; }).length;
+    var busy = db.tables.length - free;
+
+    function card(k, v) { return '<div class="card"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div></div>'; }
+
+    var recent = db.orders.slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); }).slice(0, 6);
+    var rows = recent.map(function (o) {
+      return "<tr><td>#" + o.id + "</td><td>" + esc(o.type === "dine-in" ? t("dinein") : t("takeaway")) +
+        "</td><td>" + esc(customerName(o.customerId)) + "</td><td>" + esc(o.tableId ? tableNumber(o.tableId) : t("none")) +
+        "</td><td>" + money(orderTotal(o)) + '</td><td><span class="tag t-' + o.status + '">' + esc(statusLabel(o.status)) +
+        "</span></td><td>" + clock(o.createdAt) + "</td></tr>";
+    }).join("");
+
+    return topbar(t("dashboard"), '<button class="ghost" id="btnRefresh" type="button">' + t("refresh") + "</button>") +
+      '<div class="cards">' + card(t("todaysOrders"), today.length) + card(t("todaysSales"), money(sales)) +
+      card(t("pending"), pending) + card(t("completed"), completed) +
+      card(t("available"), free) + card(t("occupied"), busy) + "</div>" +
+      '<div class="panel"><h2>' + t("recent") + "</h2>" +
+      (rows ? "<table><thead><tr><th>#</th><th>" + t("type") + "</th><th>" + t("customer") + "</th><th>" +
+        t("table") + "</th><th>" + t("total") + "</th><th>" + t("status") + "</th><th>" + t("time") + "</th></tr></thead><tbody>" +
+        rows + "</tbody></table>" : '<div class="empty">' + t("empty") + "</div>") + "</div>";
+  }
+
+  function statusLabel(s) {
+    return s === "pending" ? t("stPending") : s === "completed" ? t("stCompleted") : t("stCancelled");
+  }
+
+  /* ---------- orders ---------- */
+  function viewOrders() {
+    var list = db.orders.slice().sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+    var rows = list.map(function (o) {
+      var acts = "";
+      if (o.status === "pending") {
+        acts = '<button class="ok small" data-complete="' + o.id + '">' + t("complete") + "</button> " +
+               '<button class="danger small" data-cancel-order="' + o.id + '">' + t("cancel") + "</button> ";
+      }
+      acts += '<button class="ghost small" data-receipt="' + o.id + '">' + t("receipt") + "</button>";
+      return "<tr><td>#" + o.id + "</td><td>" + esc(o.type === "dine-in" ? t("dinein") : t("takeaway")) +
+        "</td><td>" + esc(customerName(o.customerId)) + "</td><td>" + esc(o.tableId ? tableNumber(o.tableId) : t("none")) +
+        "</td><td>" + o.items.reduce(function (s, i) { return s + i.qty; }, 0) + "</td><td>" + money(orderTotal(o)) +
+        '</td><td><span class="tag t-' + o.status + '">' + esc(statusLabel(o.status)) + "</span></td><td>" +
+        clock(o.createdAt) + "</td><td>" + acts + "</td></tr>";
+    }).join("");
+
+    var newPanel = '<div class="panel"><h2>' + t("newOrder") + "</h2>" + orderForm() + "</div>";
+
+    return topbar(t("orders"), '<button class="ghost" id="btnRefresh" type="button">' + t("refresh") + "</button>") +
+      newPanel +
+      '<div class="panel"><h2>' + t("orders") + "</h2>" +
+      (rows ? "<table><thead><tr><th>#</th><th>" + t("type") + "</th><th>" + t("customer") + "</th><th>" + t("table") +
+        "</th><th>" + t("items") + "</th><th>" + t("total") + "</th><th>" + t("status") + "</th><th>" + t("time") +
+        "</th><th>" + t("actions") + "</th></tr></thead><tbody>" + rows + "</tbody></table>"
+        : '<div class="empty">' + t("empty") + "</div>") + "</div>";
+  }
+
+  function orderForm() {
+    if (!orderDraft.customerId && db.customers.length) orderDraft.customerId = db.customers[0].id;
+    if (orderDraft.type === "dine-in") {
+      var stillFree = db.tables.some(function (x) {
+        return x.status === "available" && String(x.id) === String(orderDraft.tableId);
+      });
+      if (!stillFree) {
+        var firstFree = db.tables.filter(function (x) { return x.status === "available"; })[0];
+        orderDraft.tableId = firstFree ? firstFree.id : "";
+      }
+    }
+    var custOpts = db.customers.map(function (c) {
+      return '<option value="' + c.id + '"' + (String(orderDraft.customerId) === String(c.id) ? " selected" : "") + ">" +
+        esc(c.name) + "</option>";
+    }).join("");
+    var tableOpts = db.tables.filter(function (x) {
+      return x.status === "available" || String(orderDraft.tableId) === String(x.id);
+    }).map(function (x) {
+      return '<option value="' + x.id + '"' + (String(orderDraft.tableId) === String(x.id) ? " selected" : "") + ">" +
+        esc(x.number) + " (" + x.seats + " " + t("seats") + ")</option>";
+    }).join("");
+    var menuOpts = db.menu.filter(function (m) { return m.available; }).map(function (m) {
+      return '<option value="' + m.id + '">' + esc(m.name) + " — " + money(m.price) + "</option>";
+    }).join("");
+
+    var cartHtml = cart.length ? cart.map(function (line, idx) {
+      return '<div class="cart-line"><span>' + esc(line.name) + ' <span class="muted">(' + money(line.price) + ')</span></span>' +
+        '<span class="qty"><input type="number" min="1" step="1" value="' + line.qty + '" data-qty="' + idx + '">' +
+        '<button class="ghost small" data-remove="' + idx + '">×</button></span></div>';
+    }).join("") : '<div class="muted" style="padding:10px 0">' + t("noItems") + "</div>";
+
+    var total = cart.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+
+    return '<div class="row">' +
+        '<label class="f">' + t("type") + '<select id="ordType"><option value="dine-in"' +
+          (orderDraft.type === "dine-in" ? " selected" : "") + ">" + t("dinein") + '</option><option value="takeaway"' +
+          (orderDraft.type === "takeaway" ? " selected" : "") + ">" + t("takeaway") + "</option></select></label>" +
+        '<label class="f">' + t("customer") + '<select id="ordCustomer">' + custOpts + "</select></label>" +
+        '<label class="f">' + t("table") + '<select id="ordTable"' +
+          (orderDraft.type === "takeaway" ? " disabled" : "") + ">" +
+          (orderDraft.type === "takeaway" ? '<option value="">' + t("none") + "</option>" : tableOpts) + "</select></label>" +
+        '<label class="f">' + t("pickItem") + '<select id="ordItem">' + menuOpts + "</select></label>" +
+        '<label class="f">' + t("qty") + '<input id="ordQty" type="number" min="1" step="1" value="1" style="width:80px"></label>' +
+        '<button id="btnAddItem" type="button">' + t("add") + "</button>" +
+      "</div>" +
+      '<div style="margin-top:18px"><strong>' + t("cart") + "</strong>" + cartHtml + "</div>" +
+      '<div class="totals"><span>' + t("total") + "</span><span>" + money(total) + "</span></div>" +
+      '<div style="margin-top:14px;display:flex;gap:10px"><button id="btnSaveOrder" type="button"' +
+        (cart.length ? "" : " disabled") + ">" + t("save") + "</button>" +
+        '<button class="ghost" id="btnClearCart" type="button">' + t("clear") + "</button></div>";
+  }
+
+  /* ---------- menu ---------- */
+  function viewMenu() {
+    var q = menuSearch.toLowerCase();
+    var rows = db.menu.filter(function (m) {
+      var okQ = !q || m.name.toLowerCase().indexOf(q) !== -1;
+      var okC = !menuCat || m.category === menuCat;
+      return okQ && okC;
+    }).map(function (m) {
+      return "<tr><td>" + m.id + "</td><td>" + esc(m.name) + "</td><td>" + esc(m.category) + "</td><td>" +
+        money(m.price) + '</td><td><span class="tag ' + (m.available ? "t-free" : "t-cancelled") + '">' +
+        (m.available ? t("availableToggle") : "—") + "</span></td><td>" +
+        '<button class="ghost small" data-toggle-menu="' + m.id + '">' + (m.available ? "×" : "✓") + "</button> " +
+        '<button class="ghost small" data-edit-menu="' + m.id + '">' + t("edit") + "</button> " +
+        '<button class="danger small" data-del-menu="' + m.id + '">' + t("del") + "</button></td></tr>";
+    }).join("");
+
+    var cats = ["Main", "Appetizer", "Drinks", "Dessert"];
+    var catOpts = '<option value="">' + t("all") + "</option>" + cats.map(function (c) {
+      return '<option value="' + c + '"' + (menuCat === c ? " selected" : "") + ">" + c + "</option>";
+    }).join("");
+
+    return topbar(t("menu")) +
+      '<div class="panel"><h2>' + t("add") + "</h2>" +
+        '<div class="row">' +
+          '<label class="f">' + t("itemName") + '<input id="mName" placeholder="Grilled Chicken"></label>' +
+          '<label class="f">' + t("category") + '<select id="mCat">' + cats.map(function (c) {
+            return '<option value="' + c + '">' + c + "</option>"; }).join("") + "</select></label>" +
+          '<label class="f">' + t("price") + '<input id="mPrice" type="number" min="1" step="1" value="50" style="width:110px"></label>' +
+          '<button id="btnAddMenu" type="button">' + t("add") + "</button>" +
+        "</div></div>" +
+      '<div class="panel"><div class="row" style="margin-bottom:14px">' +
+          '<label class="f" style="flex:1">' + t("search") + '<input id="mSearch" value="' + esc(menuSearch) + '" placeholder="..."></label>' +
+          '<label class="f">' + t("category") + '<select id="mFilter">' + catOpts + "</select></label>" +
+        "</div>" +
+        (rows ? "<table><thead><tr><th>#</th><th>" + t("name") + "</th><th>" + t("category") + "</th><th>" + t("price") +
+          "</th><th>" + t("availableToggle") + "</th><th>" + t("actions") + "</th></tr></thead><tbody>" + rows +
+          "</tbody></table>" : '<div class="empty">' + t("empty") + "</div>") + "</div>";
+  }
+
+  /* ---------- tables ---------- */
+  function viewTables() {
+    var cards = db.tables.map(function (x) {
+      var busy = x.status === "occupied";
+      var cust = x.customerId ? customerName(x.customerId) : "";
+      return '<div class="tbl"><div class="n">' + esc(x.number) + '</div><div class="meta">' + x.seats + " " +
+        t("seats") + " · " + (busy ? esc(cust || t("occupied")) : t("available")) + "</div>" +
+        '<span class="tag ' + (busy ? "t-busy" : "t-free") + '">' + (busy ? t("occupied") : t("available")) + "</span>" +
+        (busy ? '<div style="margin-top:10px"><button class="ghost small" data-free-table="' + x.id + '">' +
+          t("free") + "</button></div>" : "") + "</div>";
+    }).join("");
+    return topbar(t("tables")) + '<div class="grid-tables">' + cards + "</div>";
+  }
+
+  /* ---------- customers ---------- */
+  function viewCustomers() {
+    var rows = db.customers.map(function (c) {
+      var mine = db.orders.filter(function (o) { return o.customerId === c.id; });
+      var spent = mine.filter(function (o) { return o.status !== "cancelled"; })
+                      .reduce(function (s, o) { return s + orderTotal(o); }, 0);
+      return "<tr><td>" + c.id + "</td><td>" + esc(c.name) + "</td><td>" + esc(c.phone || "—") + "</td><td>" +
+        mine.length + "</td><td>" + money(spent) + "</td><td>" +
+        '<button class="ghost small" data-cust-history="' + c.id + '">' + t("history") + "</button></td></tr>";
+    }).join("");
+    return topbar(t("customers")) +
+      '<div class="panel"><h2>' + t("addCustomer") + "</h2>" +
+        '<div class="row">' +
+          '<label class="f">' + t("name") + '<input id="cName" placeholder="Name"></label>' +
+          '<label class="f">' + t("phone") + '<input id="cPhone" placeholder="01xxxxxxxxx"></label>' +
+          '<button id="btnAddCustomer" type="button">' + t("add") + "</button>" +
+        "</div></div>" +
+      '<div class="panel"><table><thead><tr><th>#</th><th>' + t("name") + "</th><th>" + t("phone") + "</th><th>" +
+        t("ordersCount") + "</th><th>" + t("total") + "</th><th>" + t("actions") + "</th></tr></thead><tbody>" +
+        rows + "</tbody></table></div>";
+  }
+
+  /* ---------- events ---------- */
+  function wire() {
+    var lang = el("btnLang");
+    if (lang) lang.addEventListener("click", function () {
+      db.lang = db.lang === "ar" ? "en" : "ar"; save(); renderShell();
+    });
+    var refresh = el("btnRefresh");
+    if (refresh) refresh.addEventListener("click", function () { render(); toast("Refreshed."); });
+    var reset = el("btnReset");
+    if (reset) reset.addEventListener("click", function () {
+      if (!window.confirm("Reset all demo data?")) return;
+      db = seed(); db.lang = isAr() ? "ar" : "en"; save(); renderShell();
+    });
+
+    /* orders view */
+    var typeSel = el("ordType");
+    if (typeSel) typeSel.addEventListener("change", function () {
+      orderDraft.type = typeSel.value;
+      if (orderDraft.type === "takeaway") orderDraft.tableId = "";
+      render();
+    });
+    var custSel = el("ordCustomer");
+    if (custSel) custSel.addEventListener("change", function () { orderDraft.customerId = custSel.value; });
+    var tableSel = el("ordTable");
+    if (tableSel) tableSel.addEventListener("change", function () { orderDraft.tableId = tableSel.value; });
+    var addItem = el("btnAddItem");
+    if (addItem) addItem.addEventListener("click", function () {
+      var id = parseInt(el("ordItem").value, 10);
+      var qty = Math.max(1, parseInt(el("ordQty").value, 10) || 1);
+      var m = db.menu.filter(function (x) { return x.id === id; })[0];
+      if (!m) return;
+      var existing = cart.filter(function (l) { return l.menuId === id; })[0];
+      if (existing) existing.qty += qty;
+      else cart.push({ menuId: m.id, name: m.name, price: m.price, qty: qty });
+      render();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-qty]"), function (inp) {
+      inp.addEventListener("change", function () {
+        var i = parseInt(inp.getAttribute("data-qty"), 10);
+        var v = parseInt(inp.value, 10);
+        if (!(v > 0)) v = 1;
+        cart[i].qty = v; render();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-remove]"), function (b) {
+      b.addEventListener("click", function () {
+        cart.splice(parseInt(b.getAttribute("data-remove"), 10), 1); render();
+      });
+    });
+    var clearCart = el("btnClearCart");
+    if (clearCart) clearCart.addEventListener("click", function () { cart = []; render(); });
+    var saveOrder = el("btnSaveOrder");
+    if (saveOrder) saveOrder.addEventListener("click", function () { saveOrderNow(); });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-complete]"), function (b) {
+      b.addEventListener("click", function () { setOrderStatus(parseInt(b.getAttribute("data-complete"), 10), "completed"); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cancel-order]"), function (b) {
+      b.addEventListener("click", function () { setOrderStatus(parseInt(b.getAttribute("data-cancel-order"), 10), "cancelled"); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-receipt]"), function (b) {
+      b.addEventListener("click", function () { showReceipt(parseInt(b.getAttribute("data-receipt"), 10)); });
+    });
+
+    /* menu view */
+    var mSearch = el("mSearch");
+    if (mSearch) mSearch.addEventListener("input", function () { menuSearch = mSearch.value; render(); restoreFocus("mSearch"); });
+    var mFilter = el("mFilter");
+    if (mFilter) mFilter.addEventListener("change", function () { menuCat = mFilter.value; render(); });
+    var addMenu = el("btnAddMenu");
+    if (addMenu) addMenu.addEventListener("click", function () {
+      var name = el("mName").value.trim();
+      var price = parseFloat(el("mPrice").value);
+      if (!name) { toast("Item name is required.", true); return; }
+      if (!(price > 0)) { toast("Price must be greater than zero.", true); return; }
+      if (db.menu.some(function (m) { return m.name.toLowerCase() === name.toLowerCase(); })) {
+        toast('"' + name + '" already exists.', true); return;
+      }
+      db.menu.push({ id: db.nextMenuId++, name: name, category: el("mCat").value, price: price, available: true });
+      save(); render(); toast("Menu item added.");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-toggle-menu]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = parseInt(b.getAttribute("data-toggle-menu"), 10);
+        var m = db.menu.filter(function (x) { return x.id === id; })[0];
+        m.available = !m.available; save(); render();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-del-menu]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = parseInt(b.getAttribute("data-del-menu"), 10);
+        var used = db.orders.some(function (o) {
+          return o.status === "pending" && o.items.some(function (i) { return i.menuId === id; });
+        });
+        if (used) { toast("This item is in a pending order. Complete or cancel that order first.", true); return; }
+        var m = db.menu.filter(function (x) { return x.id === id; })[0];
+        if (!window.confirm('Delete "' + m.name + '"?')) return;
+        db.menu = db.menu.filter(function (x) { return x.id !== id; });
+        save(); render(); toast("Menu item deleted.");
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-edit-menu]"), function (b) {
+      b.addEventListener("click", function () { editMenu(parseInt(b.getAttribute("data-edit-menu"), 10)); });
+    });
+
+    /* tables */
+    Array.prototype.forEach.call(document.querySelectorAll("[data-free-table]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = parseInt(b.getAttribute("data-free-table"), 10);
+        var pendingHere = db.orders.some(function (o) { return o.tableId === id && o.status === "pending"; });
+        if (pendingHere) { toast("This table has a pending order. Complete or cancel it first.", true); return; }
+        var tb = db.tables.filter(function (x) { return x.id === id; })[0];
+        tb.status = "available"; tb.customerId = null; save(); render(); toast("Table freed.");
+      });
+    });
+
+    /* customers */
+    var addCust = el("btnAddCustomer");
+    if (addCust) addCust.addEventListener("click", function () {
+      var name = el("cName").value.trim();
+      if (!name) { toast("Customer name is required.", true); return; }
+      db.customers.push({ id: db.nextCustomerId++, name: name, phone: el("cPhone").value.trim() });
+      save(); render(); toast("Customer added.");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cust-history]"), function (b) {
+      b.addEventListener("click", function () { showHistory(parseInt(b.getAttribute("data-cust-history"), 10)); });
+    });
+  }
+
+  function restoreFocus(id) {
+    var node = el(id);
+    if (!node) return;
+    node.focus();
+    var v = node.value;
+    try { node.setSelectionRange(v.length, v.length); } catch (e) {}
+  }
+
+  function saveOrderNow() {
+    if (!cart.length) return;
+    var type = orderDraft.type;
+    if (type === "dine-in" && !orderDraft.tableId) { toast("Pick a table for a dine-in order.", true); return; }
+    var order = {
+      id: db.nextOrderId++,
+      type: type,
+      customerId: parseInt(orderDraft.customerId || db.customers[0].id, 10),
+      tableId: type === "dine-in" ? parseInt(orderDraft.tableId, 10) : null,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      items: cart.map(function (l) { return { menuId: l.menuId, name: l.name, price: l.price, qty: l.qty }; })
+    };
+    db.orders.push(order);
+    if (order.tableId) {
+      var tb = db.tables.filter(function (x) { return x.id === order.tableId; })[0];
+      if (tb) { tb.status = "occupied"; tb.customerId = order.customerId; }
+    }
+    cart = []; orderDraft.tableId = "";
+    save(); render();
+    toast("Order #" + order.id + " saved.");
+    showReceipt(order.id);
+  }
+
+  function setOrderStatus(id, status) {
+    var o = db.orders.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    if (status === "cancelled" && !window.confirm("Cancel order #" + id + "?")) return;
+    o.status = status;
+    if (o.tableId) {
+      var stillOpen = db.orders.some(function (x) {
+        return x.tableId === o.tableId && x.id !== o.id && x.status === "pending";
+      });
+      if (!stillOpen) {
+        var tb = db.tables.filter(function (x) { return x.id === o.tableId; })[0];
+        if (tb) { tb.status = "available"; tb.customerId = null; }
+      }
+    }
+    save(); render();
+    toast("Order #" + id + " " + (status === "completed" ? "completed." : "cancelled."));
+  }
+
+  function showReceipt(id) {
+    var o = db.orders.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    var lines = o.items.map(function (i) {
+      return i.qty + " x " + i.name + "\n      " + money(i.price * i.qty);
+    }).join("\n");
+    var body =
+      "RESTAURANT\n" +
+      "--------------------------------\n" +
+      "Order #" + o.id + "   " + clock(o.createdAt) + "\n" +
+      "Type: " + (o.type === "dine-in" ? "Dine-in" : "Takeaway") +
+        (o.tableId ? "   Table: " + tableNumber(o.tableId) : "") + "\n" +
+      "Customer: " + customerName(o.customerId) + "\n" +
+      "Status: " + o.status + "\n" +
+      "--------------------------------\n" + lines + "\n" +
+      "--------------------------------\n" +
+      "TOTAL: " + money(orderTotal(o));
+    el("modalBox").innerHTML = "<h3>" + t("receipt") + " #" + o.id + "</h3>" +
+      '<div class="receipt">' + esc(body) + "</div>" +
+      '<div style="display:flex;gap:10px"><button id="btnPrint" type="button">' + t("print") + "</button>" +
+      '<button class="ghost" id="btnCloseModal" type="button">' + t("close") + "</button></div>";
+    el("modal").className = "modal on";
+    el("btnCloseModal").addEventListener("click", closeModal);
+    el("btnPrint").addEventListener("click", function () {
+      var w = window.open("", "_blank", "width=420,height=620");
+      if (!w) { toast("Allow pop-ups to print the receipt.", true); return; }
+      w.document.write("<pre style='font:13px/1.5 Courier New,monospace;padding:16px'>" + esc(body) + "</pre>");
+      w.document.close(); w.focus(); w.print();
+    });
+  }
+
+  function editMenu(id) {
+    var m = db.menu.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    el("modalBox").innerHTML = "<h3>" + t("edit") + " #" + m.id + "</h3>" +
+      '<label class="f" style="margin:12px 0">' + t("name") + '<input id="emName" value="' + esc(m.name) + '"></label>' +
+      '<label class="f" style="margin-bottom:12px">' + t("price") + '<input id="emPrice" type="number" min="1" step="1" value="' + m.price + '"></label>' +
+      '<label class="f" style="margin-bottom:16px">' + t("category") + '<select id="emCat">' +
+        ["Main", "Appetizer", "Drinks", "Dessert"].map(function (c) {
+          return '<option' + (m.category === c ? " selected" : "") + ">" + c + "</option>";
+        }).join("") + "</select></label>" +
+      '<div style="display:flex;gap:10px"><button id="btnSaveMenu" type="button">' + t("save") + "</button>" +
+      '<button class="ghost" id="btnCloseModal" type="button">' + t("close") + "</button></div>";
+    el("modal").className = "modal on";
+    el("btnCloseModal").addEventListener("click", closeModal);
+    el("btnSaveMenu").addEventListener("click", function () {
+      var name = el("emName").value.trim();
+      var price = parseFloat(el("emPrice").value);
+      if (!name || !(price > 0)) { toast("Enter a name and a price above zero.", true); return; }
+      m.name = name; m.price = price; m.category = el("emCat").value;
+      save(); closeModal(); render(); toast("Menu item updated.");
+    });
+  }
+
+  function showHistory(id) {
+    var c = db.customers.filter(function (x) { return x.id === id; })[0];
+    if (!c) return;
+    var mine = db.orders.filter(function (o) { return o.customerId === id; })
+      .sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+    var rows = mine.length ? mine.map(function (o) {
+      return "<tr><td>#" + o.id + "</td><td>" + clock(o.createdAt) + "</td><td>" + money(orderTotal(o)) +
+        '</td><td><span class="tag t-' + o.status + '">' + esc(statusLabel(o.status)) + "</span></td></tr>";
+    }).join("") : '<tr><td colspan="4" class="empty">' + t("empty") + "</td></tr>";
+    el("modalBox").innerHTML = "<h3>" + esc(c.name) + "</h3><p class='muted' style='margin:0 0 12px'>" +
+      esc(c.phone || "—") + "</p><table><thead><tr><th>#</th><th>" + t("time") + "</th><th>" + t("total") +
+      "</th><th>" + t("status") + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      '<div style="margin-top:16px"><button class="ghost" id="btnCloseModal" type="button">' + t("close") + "</button></div>";
+    el("modal").className = "modal on";
+    el("btnCloseModal").addEventListener("click", closeModal);
+  }
+
+  function closeModal() { el("modal").className = "modal"; }
+
+  /* ---------- login ---------- */
+  var USERS = [
+    { username: "admin", password: "admin123", role: "Administrator" },
+    { username: "cashier", password: "cashier123", role: "Cashier" }
+  ];
+
+  el("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = el("user").value.trim().toLowerCase();
+    var p = el("pass").value;
+    var match = USERS.filter(function (x) { return x.username === u && x.password === p; })[0];
+    if (!match) { toast("Wrong username or password.", true); return; }
+    session = { username: match.username, role: match.role };
+    el("login").style.display = "none";
+    el("app").className = "on";
+    view = "dashboard";
+    renderShell();
+  });
+
+  el("btnSignOut").addEventListener("click", function () {
+    session = null; cart = [];
+    el("app").className = "";
+    el("login").style.display = "flex";
+    el("pass").value = "";
+  });
+
+  el("modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
+})();
+</script>
+</body>
+</html>
