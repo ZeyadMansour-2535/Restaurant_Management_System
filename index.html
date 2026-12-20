@@ -274,7 +274,7 @@
     en: { dashboard: "Dashboard", orders: "Orders", menu: "Menu", tables: "Tables", customers: "Customers",
       signOut: "Sign out", refresh: "Refresh", language: "العربية", newOrder: "New order",
       todaysOrders: "Today's orders", todaysSales: "Today's sales", pending: "Pending orders",
-      completed: "Completed orders", available: "Available tables", occupied: "Occupied tables",
+      completed: "Completed orders", available: "Available tables", occupied: "Occupied tables", avShort: "Available", ocShort: "Occupied",
       recent: "Recent orders", status: "Status", stPending: "Pending", stCompleted: "Completed", stCancelled: "Cancelled", type: "Type", customer: "Customer", table: "Table",
       total: "Total", time: "Time", items: "Items", actions: "Actions", save: "Save order",
       add: "Add", cancel: "Cancel", complete: "Complete", receipt: "Receipt", none: "None",
@@ -287,7 +287,7 @@
     ar: { dashboard: "الرئيسية", orders: "الطلبات", menu: "القائمة", tables: "الطاولات", customers: "العملاء",
       signOut: "خروج", refresh: "تحديث", language: "English", newOrder: "طلب جديد",
       todaysOrders: "طلبات اليوم", todaysSales: "مبيعات اليوم", pending: "طلبات معلقة",
-      completed: "طلبات مكتملة", available: "طاولات متاحة", occupied: "طاولات مشغولة",
+      completed: "طلبات مكتملة", available: "طاولات متاحة", occupied: "طاولات مشغولة", avShort: "متاحة", ocShort: "مشغولة",
       recent: "أحدث الطلبات", status: "الحالة", stPending: "معلق", stCompleted: "مكتمل", stCancelled: "ملغي", type: "النوع", customer: "العميل", table: "الطاولة",
       total: "الإجمالي", time: "الوقت", items: "الأصناف", actions: "إجراءات", save: "حفظ الطلب",
       add: "إضافة", cancel: "إلغاء", complete: "إتمام", receipt: "الفاتورة", none: "بدون",
@@ -507,8 +507,8 @@
       var busy = x.status === "occupied";
       var cust = x.customerId ? customerName(x.customerId) : "";
       return '<div class="tbl"><div class="n">' + esc(x.number) + '</div><div class="meta">' + x.seats + " " +
-        t("seats") + " · " + (busy ? esc(cust || t("occupied")) : t("available")) + "</div>" +
-        '<span class="tag ' + (busy ? "t-busy" : "t-free") + '">' + (busy ? t("occupied") : t("available")) + "</span>" +
+        t("seats") + " · " + (busy ? esc(cust || t("ocShort")) : t("avShort")) + "</div>" +
+        '<span class="tag ' + (busy ? "t-busy" : "t-free") + '">' + (busy ? t("ocShort") : t("avShort")) + "</span>" +
         (busy ? '<div style="margin-top:10px"><button class="ghost small" data-free-table="' + x.id + '">' +
           t("free") + "</button></div>" : "") + "</div>";
     }).join("");
